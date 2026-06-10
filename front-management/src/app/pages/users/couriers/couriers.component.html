@@ -1,0 +1,220 @@
+<div class="flex flex-col gap-4 md:gap-6">
+
+  <!-- Statistics Cards -->
+  <section class="-mx-4 px-4 xl:mx-0 xl:px-0 overflow-x-auto scrollbar-hide">
+    <div class="xl:grid xl:grid-cols-4 gap-3 xl:gap-[13px] min-w-max xl:min-w-0">
+      <!-- Statistics will be added once backend provides statistics endpoint -->
+    </div>
+  </section>
+
+  <!-- Data Table -->
+  <div class="relative mt-4 md:mt-10">
+    <app-data-table
+      [config]="tableConfig"
+      [data]="couriers()"
+      [pagination]="pagination()"
+      [headerConfig]="tableHeaderConfig"
+      [itemCount]="pagination().total"
+      (pageChange)="onPageChange($event)"
+      (headerSearch)="onHeaderSearch($event)"
+      (headerFilter)="onHeaderFilter($event)"
+      (headerAction)="onHeaderAction($event)"
+    >
+
+      <!-- Courier Info Column Template - Desktop -->
+      <ng-template appTableCell="fullName" let-row>
+        <div class="flex items-center gap-3">
+          <div
+            class="w-[3.4375rem] h-[3.4375rem] aspect-square rounded-full flex items-center justify-center text-[1.4rem] font-bold overflow-hidden shrink-0"
+            [style.backgroundColor]="row.initialsColor"
+          >
+            <span>{{ row.initials }}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-lg font-bold text-content-primary">{{ row.fullName }}</span>
+            <span class="text-xs text-content-tertiary">{{ row.code }}</span>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- Vehicle Type Column Template -->
+      <ng-template appTableCell="vehicleType" let-row>
+        <div class="flex flex-col">
+          <span class="text-content-primary">{{ row.vehicleType }}</span>
+          @if (row.licensePlate) {
+          <span class="text-xs text-content-tertiary">{{ row.licensePlate }}</span>
+          }
+        </div>
+      </ng-template>
+
+      <!-- City Column Template -->
+      <ng-template appTableCell="city" let-row>
+        <div class="flex flex-col">
+          <span class="text-content-primary">{{ row.city || '--' }}</span>
+          @if (row.district) {
+          <span class="text-xs text-content-tertiary">{{ row.district }}</span>
+          }
+        </div>
+      </ng-template>
+
+      <!-- Action Menu Template - Desktop -->
+      <ng-template appActionMenu let-row let-closeMenu="closeMenu">
+        @if (row.status === 'PENDING') {
+        <button
+          (click)="onApprove(row); closeMenu()"
+          [disabled]="isApproving(row.id)"
+          class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-status-success hover:bg-surface-muted transition-colors disabled:opacity-50"
+        >
+          @if (isApproving(row.id)) {
+          <span class="w-4 h-4 border-2 border-status-success border-t-transparent rounded-full animate-spin"></span>
+          } @else {
+          <img src="assets/icons/icon-activation.svg" alt="" class="w-4 h-4" />
+          }
+          {{ 'admin.users.couriers.approve' | translate }}
+        </button>
+        <button
+          (click)="onRejectClick(row); closeMenu()"
+          class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-status-error hover:bg-surface-muted transition-colors"
+        >
+          <img src="assets/icons/icon-deactivation.svg" alt="" class="w-4 h-4 opacity-60" />
+          {{ 'admin.users.couriers.reject' | translate }}
+        </button>
+        <div class="border-t border-border my-1"></div>
+        }
+        <button
+          (click)="onMenuAction('view', row); closeMenu()"
+          class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-content-primary hover:bg-surface-muted transition-colors"
+        >
+          <img src="assets/icons/icon-detail.svg" alt="" class="w-4 h-4" />
+          {{ 'common.actions.view' | translate }}
+        </button>
+      </ng-template>
+
+      <!-- Mobile Card Template -->
+      <ng-template appMobileCard let-row let-isLast="isLast">
+        <div class="bg-surface py-5 px-5" [class.border-b]="!isLast" [class.border-border]="!isLast">
+
+          <!-- Header -->
+          <div class="flex items-start gap-4 mb-4">
+            <div
+              class="w-14 h-14 aspect-square rounded-full flex items-center justify-center text-xl font-bold shrink-0"
+              [style.backgroundColor]="row.initialsColor"
+            >
+              <span>{{ row.initials }}</span>
+            </div>
+            <div class="flex flex-col flex-1 min-w-0 pt-1">
+              <span class="text-xl font-bold text-content-primary truncate">{{ row.fullName }}</span>
+              <span class="text-sm text-content-tertiary">{{ row.code }}</span>
+            </div>
+          </div>
+
+          <!-- Details -->
+          <div class="px-2 flex flex-col gap-2 text-sm whitespace-nowrap">
+            <div class="flex items-center gap-2">
+              <span class="text-content-tertiary uppercase w-[6.25rem] shrink-0">
+                {{ 'admin.users.couriers.phone' | translate }}
+              </span>
+              <span class="text-content-primary">{{ row.phone || '--' }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-content-tertiary uppercase w-[6.25rem] shrink-0">
+                {{ 'admin.users.couriers.vehicleType' | translate }}
+              </span>
+              <span class="text-content-primary">{{ row.vehicleType }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-content-tertiary uppercase w-[6.25rem] shrink-0">
+                {{ 'admin.users.couriers.city' | translate }}
+              </span>
+              <span class="text-content-primary">{{ row.city || '--' }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-content-tertiary uppercase w-[6.25rem] shrink-0">
+                {{ 'admin.users.couriers.registeredAt' | translate }}
+              </span>
+              <span class="text-content-primary">{{ row.createdAt }}</span>
+            </div>
+
+            <!-- Action buttons on mobile -->
+            <div class="flex items-center gap-2 mt-2">
+              @if (row.status === 'PENDING') {
+              <button
+                (click)="onApprove(row)"
+                [disabled]="isApproving(row.id)"
+                class="flex-1 py-2 px-3 bg-status-success text-white text-sm font-medium rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {{ 'admin.users.couriers.approve' | translate }}
+              </button>
+              <button
+                (click)="onRejectClick(row)"
+                class="flex-1 py-2 px-3 bg-status-error text-white text-sm font-medium rounded-lg hover:opacity-90 transition-opacity"
+              >
+                {{ 'admin.users.couriers.reject' | translate }}
+              </button>
+              }
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+    </app-data-table>
+  </div>
+
+  <!-- Reject Reason Modal -->
+  @if (isRejectModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" (click)="closeRejectModal()">
+    <div class="bg-surface rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden" (click)="$event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+        <h3 class="text-xl font-bold text-content-primary">
+          {{ 'admin.users.couriers.reject.title' | translate }}
+        </h3>
+        <button class="p-1 hover:bg-surface-muted rounded transition-colors" (click)="closeRejectModal()">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 5L5 15M5 5L15 15" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-6 py-4">
+        <label class="block text-sm font-medium text-content-primary mb-2">
+          {{ 'admin.users.couriers.reject.reasonLabel' | translate }}
+        </label>
+        <textarea
+          class="w-full px-3 py-2 border border-border rounded-lg text-sm text-content-primary placeholder-content-tertiary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
+          rows="4"
+          [ngModel]="rejectReason()"
+          (ngModelChange)="rejectReason.set($event)"
+          [placeholder]="'admin.users.couriers.reject.reasonPlaceholder' | translate"
+        ></textarea>
+        <p class="mt-1 text-xs text-content-tertiary">
+          {{ 'admin.users.couriers.reject.minLengthHint' | translate }}
+        </p>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 border-t border-border flex items-center justify-end gap-3">
+        <button
+          class="px-4 py-2 text-sm font-medium text-content-secondary border border-border rounded-lg hover:bg-surface-muted transition-colors"
+          (click)="closeRejectModal()"
+        >
+          {{ 'common.actions.cancel' | translate }}
+        </button>
+        <button
+          class="px-4 py-2 text-sm font-medium text-white bg-status-error rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+          [disabled]="rejectReason().trim().length < 10 || rejectLoading()"
+          (click)="submitReject()"
+        >
+          @if (rejectLoading()) {
+          <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin inline-block"></span>
+          } @else {
+          {{ 'admin.users.couriers.reject.confirmButton' | translate }}
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+</div>

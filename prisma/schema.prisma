@@ -480,21 +480,52 @@ model CartItem {
 }
 
 model Courier {
-  id              Int      @id @default(autoincrement())
-  userId          Int      @unique @map("user_id")
-  name            String?
-  phone           String?
-  status          String?  // 'available' | 'busy' | 'offline'
-  vehicleType     String?  @map("vehicle_type") // 'bike' | 'motorbike' | 'car'
-  currentLocation Json?    @map("current_location")
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime? @updatedAt @map("updated_at")
+  id               Int            @id @default(autoincrement())
+  externalId       String         @unique @default(uuid()) @map("external_id") @db.Uuid
+  userId           Int            @unique @map("user_id")
+  fullName         String         @map("full_name")
+  phone            String?        @unique
+  email            String?        @unique
+
+  // Vehicle info
+  vehicleType      String?        @map("vehicle_type") // 'motorbike' | 'car' | 'bicycle'
+  licensePlate      String?        @map("license_plate")
+
+  // Location
+  city             String?
+  district         String?
+
+  // Approval workflow
+  status           CourierStatus  @default(PENDING) @map("approval_status")
+  rejectionReason  String?        @map("rejection_reason") @db.Text
+  approvedAt       DateTime?      @map("approved_at")
+  approvedBy       Int?           @map("approved_by")
+  rejectedAt       DateTime?      @map("rejected_at")
+  rejectedBy       Int?           @map("rejected_by")
+
+  // Operational
+  isOnline         Boolean        @default(false) @map("is_online")
+  currentLocation  Json?          @map("current_location")
+
+  // Timestamps
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime?      @updatedAt @map("updated_at")
+  deletedAt        DateTime?      @map("deleted_at")
 
   // Relations
-  user   User    @relation(fields: [userId], references: [id])
-  orders Order[]
+  user    User     @relation(fields: [userId], references: [id])
+  orders  Order[]
+  otpRecords CourierOtp[]
 
+  @@index([status])
+  @@index([city, district])
   @@map("couriers")
+}
+
+enum CourierStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 model Promotion {
@@ -604,4 +635,18 @@ model OtpVerification {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("otp_verifications")
+}
+
+model CourierOtp {
+  id          Int       @id @default(autoincrement())
+  phone       String    @map("phone")
+  otpHash     String    @map("otp_hash")
+  attempts    Int       @default(0) @map("attempts")
+  expiresAt   DateTime  @map("expires_at")
+  courierId   Int?      @map("courier_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([phone])
+  @@map("courier_otps")
 }
