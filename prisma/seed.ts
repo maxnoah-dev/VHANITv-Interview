@@ -226,6 +226,62 @@ async function main() {
         ko: '시스템 보고서 보기',
       },
     },
+
+    // Courier
+    {
+      resource: 'courier',
+      action: 'create',
+      description: {
+        en: 'Register as courier',
+        vi: 'Đăng ký làm tài xế',
+        ko: '쿠리어 등록',
+      },
+    },
+    {
+      resource: 'courier',
+      action: 'read',
+      description: {
+        en: 'View courier details',
+        vi: 'Xem chi tiết tài xế',
+        ko: '쿠리어 상세 보기',
+      },
+    },
+    {
+      resource: 'courier',
+      action: 'update',
+      description: {
+        en: 'Update courier profile',
+        vi: 'Cập nhật hồ sơ tài xế',
+        ko: '쿠리어 프로필 업데이트',
+      },
+    },
+    {
+      resource: 'courier',
+      action: 'delete',
+      description: {
+        en: 'Delete courier account',
+        vi: 'Xóa tài khoản tài xế',
+        ko: '쿠리어 계정 삭제',
+      },
+    },
+    {
+      resource: 'courier',
+      action: 'approve',
+      description: {
+        en: 'Approve courier registration',
+        vi: 'Phê duyệt đăng ký tài xế',
+        ko: '쿠리어 등록 승인',
+      },
+    },
+    {
+      resource: 'courier',
+      action: 'reject',
+      description: {
+        en: 'Reject courier registration',
+        vi: 'Từ chối đăng ký tài xế',
+        ko: '쿠리어 등록 거부',
+      },
+    },
   ];
 
   console.log(`Creating ${permissionsData.length} permissions...`);
@@ -349,6 +405,15 @@ async function main() {
         getPerm('order', 'read'),
         getPerm('product', 'read'),
       ].filter(Boolean), // Filter out undefined
+    },
+    {
+      role: 'COURIER',
+      perms: [
+        getPerm('courier', 'create'),
+        getPerm('courier', 'read'),
+        getPerm('courier', 'update'),
+        getPerm('order', 'read'),
+      ].filter(Boolean),
     },
   ];
 

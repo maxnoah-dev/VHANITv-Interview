@@ -23,11 +23,13 @@ import { MerchantQueryDto } from './dto/merchant-query.dto';
 export class MerchantController {
   constructor(private readonly merchantService: MerchantService) {}
 
+  @UseGuards(JwtAuthGuard)
   @Post('otp/request')
   requestOtp(@Body() dto: RequestOtpDto) {
     return this.merchantService.requestOtp(dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('otp/verify')
   verifyOtp(@Body() dto: VerifyOtpDto) {
     return this.merchantService.verifyOtp(dto);

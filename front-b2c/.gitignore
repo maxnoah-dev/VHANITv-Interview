@@ -1,0 +1,6 @@
+# E2E test artifacts
+screenshot-*.png
+
+# Playwright / test reports
+playwright-report/
+test-results/

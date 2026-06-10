@@ -72,3 +72,11 @@ export const RESOURCE_MESSAGES = {
   OPERATION_DENIED: (target: string, status: string) =>
     `Operation denied. ${target} status is ${status}. Please contact support.`,
 };
+
+export const REQUEST_MESSAGES = {
+  NOT_FOUND: (target: string) => `${target} not found`,
+  INVALID_COURIER_STATUS: (status: string) =>
+    `Invalid courier status transition from: ${status}`,
+  COURIER_ALREADY_APPROVED: 'Courier is already approved',
+  COURIER_ALREADY_REJECTED: 'Cannot approve a rejected courier',
+};

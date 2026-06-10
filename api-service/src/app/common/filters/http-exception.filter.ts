@@ -28,9 +28,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       switch (exception.code) {
         case 'P2002':
           status = HttpStatus.CONFLICT;
-          message = `Unique constraint failed on the fields: ${
-            (exception.meta as any)?.target
-          }`;
+          message = 'A record with this information already exists';
           break;
         case 'P2025':
           status = HttpStatus.NOT_FOUND;
