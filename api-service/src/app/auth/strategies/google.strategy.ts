@@ -6,12 +6,10 @@ import { GoogleProfile } from '../../common/interfaces/auth.interface';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
-  constructor(private configService: ConfigService) {
+  constructor(configService: ConfigService) {
     super({
       clientID: configService.get<string>('GOOGLE_CLIENT_ID'),
       clientSecret: configService.get<string>('GOOGLE_CLIENT_SECRET'),
-      // Callback URL is set dynamically by GoogleAuthGuard based on Host header
-      // This placeholder will be overridden at runtime
       callbackURL:
         configService.get<string>('FRONTEND_URL') + '/api/auth/google/callback',
       scope: ['email', 'profile'],

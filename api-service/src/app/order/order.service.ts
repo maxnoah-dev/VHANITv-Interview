@@ -8,7 +8,7 @@ export class OrderService {
   constructor(private prisma: PrismaService) {}
 
   async create(createOrderDto: CreateOrderDto, userId: number): Promise<any> {
-    const { items, notes } = createOrderDto;
+    const { items } = createOrderDto;
 
     if (!items || items.length === 0) {
       throw new BadRequestException('Order must have at least one item');
@@ -26,9 +26,7 @@ export class OrderService {
 
     const inactiveProducts = products.filter((p) => !p.isActive);
     if (inactiveProducts.length > 0) {
-      throw new BadRequestException(
-        `Product(s) are no longer available`
-      );
+      throw new BadRequestException('Product(s) are no longer available');
     }
 
     const productMap = new Map(products.map((p) => [p.externalId, p]));
@@ -55,7 +53,6 @@ export class OrderService {
           userId,
           merchantId: merchantId!,
           totalAmount,
-          notes,
           status: 'pending',
           paymentStatus: 'pending',
           orderItems: {
@@ -114,7 +111,7 @@ export class OrderService {
     userId: number,
     page: number = 1,
     limit: number = 10,
-    status?: string
+    status?: string,
   ): Promise<{ data: any[]; meta: { total: number; page: number; lastPage: number; limit: number } }> {
     const skip = (page - 1) * limit;
 
@@ -129,7 +126,10 @@ export class OrderService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { orderItems: { include: { product: true } }, merchant: { select: { externalId: true, name: true } } },
+        include: {
+          orderItems: { include: { product: true } },
+          merchant: { select: { externalId: true, name: true } },
+        },
       }),
       this.prisma.order.count({ where }),
     ]);
@@ -162,7 +162,10 @@ export class OrderService {
   async findOneByUser(externalId: string, userId: number): Promise<any> {
     const order = await this.prisma.order.findFirst({
       where: { externalId, userId },
-      include: { orderItems: { include: { product: true } }, merchant: { select: { externalId: true, name: true } } },
+      include: {
+        orderItems: { include: { product: true } },
+        merchant: { select: { externalId: true, name: true } },
+      },
     });
 
     if (!order) {

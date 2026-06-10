@@ -1,8 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { ProductService } from '../../shared/services/product.service';
-import { CartService } from '../../shared/services/cart.service';
-import { Product } from '../../shared/interfaces/product.interface';
+import { ProductService } from '../../../shared/services/product.service';
+import { CartService } from '../../../shared/services/cart.service';
+import { Product } from '../../../shared/interfaces/product.interface';
 
 @Component({
   imports: [RouterModule],

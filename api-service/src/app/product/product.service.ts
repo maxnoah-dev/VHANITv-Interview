@@ -59,20 +59,19 @@ export class ProductService {
       );
     }
 
-    const userRoles = await this.prisma.userRole.findMany({
+    // Check if user is PLATFORM_ADMIN (any role with PLATFORM_ADMIN name) OR merchant owner
+    const userRole = await this.prisma.userRole.findFirst({
       where: {
         userId,
         OR: [
           { merchantId: merchant.id },
-          {
-            role: { scope: 'PLATFORM' as any, name: 'PLATFORM_ADMIN' },
-          },
+          { role: { name: 'PLATFORM_ADMIN' } },
         ],
       },
       include: { role: true },
     });
 
-    if (userRoles.length === 0) {
+    if (!userRole) {
       throw new ForbiddenException(
         'You do not have permission to create products for this merchant',
       );
@@ -120,19 +119,14 @@ export class ProductService {
   }
 
   async findAllPublic(query: ProductQueryParams): Promise<PaginatedResult<any>> {
-    const { page = 1, limit = 20, search, category } = query;
+    const page = Number(query.page) || 1;
+    const limit = Number(query.limit) || 20;
+    const { category } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.ProductWhereInput = {
       isActive: true,
     };
-
-    if (search) {
-      where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-      ];
-    }
 
     if (category) {
       where.metadata = {
@@ -291,7 +285,7 @@ export class ProductService {
         OR: [
           { merchantId: product.merchantId },
           {
-            role: { scope: 'PLATFORM' as any, name: 'PLATFORM_ADMIN' },
+            role: { name: 'PLATFORM_ADMIN' },
           },
         ],
       },
@@ -340,7 +334,7 @@ export class ProductService {
         OR: [
           { merchantId: product.merchantId },
           {
-            role: { scope: 'PLATFORM' as any, name: 'PLATFORM_ADMIN' },
+            role: { name: 'PLATFORM_ADMIN' },
           },
         ],
       },
@@ -374,7 +368,7 @@ export class ProductService {
         OR: [
           { merchantId: product.merchantId },
           {
-            role: { scope: 'PLATFORM' as any, name: 'PLATFORM_ADMIN' },
+            role: { name: 'PLATFORM_ADMIN' },
           },
         ],
       },

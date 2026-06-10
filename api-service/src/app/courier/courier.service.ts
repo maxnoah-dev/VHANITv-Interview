@@ -1,10 +1,8 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
-import { JwtService } from '@nestjs/jwt';
 import { CourierStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { CreateCourierDto } from './dto/create-courier.dto';
-import { CourierQueryDto, CourierListResponse } from './dto/courier-query.dto';
+import { CreateCourierDto, CourierQueryDto, CourierListResponse } from './dto/courier.dto';
 import { CourierQueryBuilder } from './builders/courier-query.builder';
 import { CourierEntity } from './entities/courier.entity';
 import { REQUEST_MESSAGES } from '../common/constants/messages.constant';
@@ -13,7 +11,6 @@ import { REQUEST_MESSAGES } from '../common/constants/messages.constant';
 export class CourierService {
   constructor(
     private prisma: PrismaService,
-    private jwtService: JwtService,
   ) {}
 
   // ---- OTP Registration Flow ----

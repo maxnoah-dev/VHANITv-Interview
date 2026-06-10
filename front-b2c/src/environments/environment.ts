@@ -1,6 +1,6 @@
-export interface B2CEnvironment {
-  production: boolean;
-  apiUrl: string;
-  appName: string;
-  defaultLanguage: string;
-}
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api',
+  appName: 'VHandelivery',
+  defaultLanguage: 'vi',
+};

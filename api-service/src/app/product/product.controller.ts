@@ -19,8 +19,6 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
 import { Permissions } from '../common/decorators/permissions.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { MerchantOwnershipPipe } from '../common/pipes/merchant-ownership.pipe';
-import { PaginationDto } from '../common/dto/pagination.dto';
 
 @Controller('products')
 export class ProductController {
@@ -45,10 +43,12 @@ export class ProductController {
   async create(
     @Request() req,
     @Query('merchantId') merchantId: string,
-    @Body(MerchantOwnershipPipe) createProductDto: CreateProductDto,
+    @Body() createProductDto: CreateProductDto,
     @UploadedFiles() files: Array<Express.Multer.File>,
   ) {
-    return this.productService.create(createProductDto, req.user.userId, files);
+    // Pass merchantId from query directly - service handles ownership check
+    const dtoWithMerchant = { ...createProductDto, merchantId };
+    return this.productService.create(dtoWithMerchant, req.user.userId, files);
   }
 
   @Get('merchant/:merchantId')

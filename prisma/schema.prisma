@@ -647,6 +647,8 @@ model CourierOtp {
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
+  courier    Courier?  @relation(fields: [courierId], references: [id])
+
   @@index([phone])
   @@map("courier_otps")
 }

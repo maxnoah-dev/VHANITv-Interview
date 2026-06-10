@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { ProductService } from '../../shared/services/product.service';
-import { Product, ProductListResponse } from '../../shared/interfaces/product.interface';
+import { ProductService } from '../../../shared/services/product.service';
+import { Product, ProductListResponse } from '../../../shared/interfaces/product.interface';
 
 @Component({
   imports: [RouterModule],
@@ -132,7 +132,7 @@ import { Product, ProductListResponse } from '../../shared/interfaces/product.in
                   </p>
                   @if (product.merchant?.averageRating) {
                     <span class="text-xs text-gray-500 flex items-center gap-1">
-                      ★ {{ product.merchant.averageRating.toFixed(1) }}
+                      ★ {{ (product.merchant?.averageRating || 0).toFixed(1) }}
                     </span>
                   }
                 </div>

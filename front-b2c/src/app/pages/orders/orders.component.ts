@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { DatePipe, CurrencyPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 
 interface OrderItem {
   productExternalId: string;
@@ -22,7 +22,7 @@ interface Order {
 }
 
 @Component({
-  imports: [RouterModule, DatePipe, CurrencyPipe],
+  imports: [RouterModule, DatePipe, DecimalPipe],
   selector: 'app-orders',
   template: `
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
